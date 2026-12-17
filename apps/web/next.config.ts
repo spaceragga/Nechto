@@ -1,5 +1,9 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+
+const webDir = path.dirname(fileURLToPath(import.meta.url));
 
 const apiInternalUrl = (
   process.env.API_INTERNAL_URL ?? 'http://localhost:3001'
@@ -9,6 +13,8 @@ const usePolling = process.env.WATCHPACK_POLLING === 'true';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Standalone tracing must see workspace packages above apps/web.
+  outputFileTracingRoot: path.join(webDir, '../..'),
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   transpilePackages: ['@nechto/api-client', '@nechto/api-contract'],
   // Compose runs `next dev --webpack`. Turbopack's watchOptions never apply there.
