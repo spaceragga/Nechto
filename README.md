@@ -29,9 +29,9 @@ The web app does not call Nest directly from the browser. It uses `@nechto/api-c
 
 Browser calls go to same-origin `/api`. Next rewrites that to Nest. Server components use `API_INTERNAL_URL` (`http://api:3001` inside Compose, `http://localhost:3001` on the host).
 
-After `git pull` or any edit under `packages/`, run `npm run build:packages`. `dist/` is gitignored, and the Compose bind mounts read it from the host.
+After `git pull` or any edit under `packages/`, run `npm run build:packages`. `dist/` is gitignored, and the **dev** Compose bind mounts read it from the host. The production image builds the packages itself.
 
-## Run (Docker)
+## Run locally (Docker)
 
 ```bash
 cp .env.example .env
@@ -57,7 +57,28 @@ npm run db:seed:social
 
 `db:seed` is the one command for a full local house. `db:seed:social` clears and rebuilds only the social graph. Seed password for every artist: `password123`. Do not run either against production.
 
-Password recovery uses `MAIL_TRANSPORT=json` locally. For real delivery set `MAIL_TRANSPORT=smtp` plus `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and optionally `SMTP_USER` / `SMTP_PASSWORD`. Production requires SMTP.
+Password recovery uses `MAIL_TRANSPORT=json` locally. For real delivery set `MAIL_TRANSPORT=smtp` plus `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and optionally `SMTP_USER` / `SMTP_PASSWORD`. Production requires SMTP. Do not point this dev stack at the public domain.
+
+## Production
+
+The public site is not a VPS and not `docker compose up`. It runs on a home server from `docker-compose.prod.yml`. The ISP connection is behind CGNAT, so the machine does not receive inbound 80/443. Cloudflare Tunnel (`cloudflared` on the host, tunnel name `home`) dials out and publishes `https://nechto.by` to `http://127.0.0.1:3000`. There is no A record to the house, and no port forward. SSH is Tailscale, not a public port 22.
+
+`nechto.by` uses Cloudflare nameservers. Mail stays at hoster.by and those DNS records stay **DNS only** (not proxied): MX `mx.hoster.by`, the SPF TXT, the DKIM TXT at `mail._domainkey`, and the `autoconfig` / `autodiscover` CNAMEs. Proxying them breaks delivery. Transactional mail is SMTP as `noreply@nechto.by` through `glade.hoster.by:465`. The address in the product copy is `support@nechto.by`.
+
+```bash
+cp .env.production.example .env.production   # on the server, not in git
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+```
+
+- Web image: `next build` (`output: 'standalone'`), listen `127.0.0.1:3000` only.
+- API image: `nest build`, then `prisma migrate deploy`. No host port.
+- Postgres 16 only on the Docker network. No host port.
+- `COOKIE_SECURE=true`. The browser session is HTTPS at Cloudflare; the hop from the tunnel to the container is HTTP on localhost.
+- `NODE_ENV=production` refuses to boot unless `MAIL_TRANSPORT=smtp`.
+- Do not seed. `password123` is the dev house only.
+- `www` is not published.
+
+Another project on the same machine gets its own directory and Compose project name, and another hostname on the same tunnel. Do not reuse host ports 3000, 3001, or 5432.
 
 ## Local (without Docker apps)
 
