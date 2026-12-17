@@ -1,4 +1,6 @@
-# Production stack. The dev file docker-compose.yml stays on next dev.
+# Production on the home server. Built images, no host ports except web on localhost.
+# cloudflared (tunnel "home") publishes https://nechto.by to 127.0.0.1:3000.
+# Do not port-forward 80/443. The ISP path is CGNAT.
 # docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 
 name: nechto-prod

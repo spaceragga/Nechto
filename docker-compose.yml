@@ -1,3 +1,6 @@
+# Local development only. next dev, bind mounts, host ports 3000/3001/5432.
+# The public site is docker-compose.prod.yml behind Cloudflare Tunnel.
+
 services:
   db:
     image: postgres:16-alpine

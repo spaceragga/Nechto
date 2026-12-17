@@ -16,6 +16,16 @@ Art-space platform for Belarus. Node **>= 22.18**.
 - `packages/api-contract` + `packages/api-client` — web/API boundary
 - PostgreSQL 16 and local storage via Docker Compose
 
+## Where it runs
+
+`docker compose up` is the dev stack: `next dev`, bind mounts, Postgres on a host port. It is not the public site.
+
+Production is `docker compose --env-file .env.production -f docker-compose.prod.yml` on the home server. Images are built. Postgres and the API stay on the Docker network. Web listens on `127.0.0.1:3000` only. `cloudflared` (tunnel `home`) publishes `https://nechto.by` to that port. The ISP path is CGNAT: do not port-forward 80/443 and do not point an A record at the house. SSH is Tailscale, not a public port 22.
+
+Mail for `nechto.by` stays at hoster.by. On Cloudflare those records are DNS-only: MX `mx.hoster.by`, SPF, DKIM, `autoconfig`, `autodiscover`. Do not proxy them. Transactional mail is SMTP from `noreply@nechto.by` via `glade.hoster.by:465`. The public address in the product is `support@nechto.by`.
+
+Do not seed production. `npm run build:packages` feeds the dev bind mounts; the prod image builds packages itself. Another project on the same machine gets its own directory, Compose project, and tunnel hostname. Do not reuse host ports 3000, 3001, or 5432.
+
 ## Non-negotiable boundaries
 
 - Web calls API through `@nechto/api-client`; request/response types live in `@nechto/api-contract`.

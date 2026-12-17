@@ -37,7 +37,7 @@ Keep Nest as the delivery mechanism. Business rules must not be trapped in contr
 - No required in-process-only state for correctness (sessions in DB/cookie JWT already)
 - Avoid local-memory caches as source of truth
 - Background work / locks later via DB or queue — not “global variable on this server”
-- Stateless API containers behind Compose/prod reverse proxy
+- Stateless API containers. Dev Compose may publish them. Production publishes only the web container on localhost; Cloudflare Tunnel is the public edge, and the API and Postgres are not on host ports.
 
 ## Performance
 

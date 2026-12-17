@@ -26,6 +26,7 @@ Write code that survives design churn and growth. Prefer clarity over cleverness
 - **Replaceability** — UI and infra must be swappable without rewriting business rules
 - **No silent failure** — typed errors / HTTP codes; do not swallow exceptions empty
 - **Secure by default** — httpOnly cookies, no secrets in client, no ad-hoc storage paths
+- **Public edge** — production is `docker-compose.prod.yml` on the home server. Cloudflare Tunnel is the only public door. `docker compose up` is dev and is not that door. Mail DNS stays unproxied.
 
 ## Do / Don't
 
